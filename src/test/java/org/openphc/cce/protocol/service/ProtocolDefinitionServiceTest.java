@@ -1,7 +1,7 @@
 package org.openphc.cce.protocol.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import org.hl7.fhir.r4.model.PlanDefinition;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,8 +50,7 @@ class ProtocolDefinitionServiceTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        objectMapper = new ObjectMapper();
-        objectMapper.registerModule(new JavaTimeModule());
+        objectMapper = JsonMapper.builderWithJackson2Defaults().build();
         service = new ProtocolDefinitionService(
                 protocolDefinitionRepository,
                 triggerIndexRepository,

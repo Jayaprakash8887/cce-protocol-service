@@ -1,8 +1,8 @@
 package org.openphc.cce.protocol.web.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import org.openphc.cce.common.entity.ActionDefinition;
 import org.openphc.cce.common.enums.ActionDefinitionStatus;
@@ -87,7 +87,7 @@ public class ActionDefinitionController {
     private JsonNode parseJson(String json) {
         try {
             return objectMapper.readTree(json);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalArgumentException("Invalid JSON: " + e.getMessage());
         }
     }

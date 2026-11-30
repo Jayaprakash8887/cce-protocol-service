@@ -1,9 +1,10 @@
 package org.openphc.cce.protocol.web;
 
+import tools.jackson.databind.json.JsonMapper;
 import org.openphc.cce.common.entity.ActionDefinition;
 import org.openphc.cce.common.entity.ProtocolDefinition;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openphc.cce.common.entity.*;
@@ -21,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class DtoMapperTest {
 
     private DtoMapper mapper;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
 
     @BeforeEach
     void setUp() {
