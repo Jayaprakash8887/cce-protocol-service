@@ -7,7 +7,7 @@ manages their lifecycle.
 Sole writer of `protocol_definition`, `action_definition` and `trigger_index`. It
 processes no clinical events and has **no Kafka dependency**.
 
-**Port** `8090` · **Java** 21 · **Spring Boot** 3.4.2 · **Version** 2.0.0
+**Port** `8090` · **Java** 21 · **Spring Boot** 4.0.10 · **HAPI FHIR** 9.0.0 · **Jackson** 3 · **Version** 2.0.0
 
 ## Quick Start
 
