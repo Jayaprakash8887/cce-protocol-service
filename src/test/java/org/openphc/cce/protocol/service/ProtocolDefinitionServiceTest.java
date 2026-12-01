@@ -50,7 +50,7 @@ class ProtocolDefinitionServiceTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        objectMapper = JsonMapper.builderWithJackson2Defaults().build();
+        objectMapper = JsonMapper.builder().build();
         service = new ProtocolDefinitionService(
                 protocolDefinitionRepository,
                 triggerIndexRepository,

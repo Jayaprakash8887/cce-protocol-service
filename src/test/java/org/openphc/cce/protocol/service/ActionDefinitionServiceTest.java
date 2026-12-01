@@ -37,7 +37,7 @@ class ActionDefinitionServiceTest {
 
 
     private ActionDefinitionService service;
-    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
+    private final ObjectMapper objectMapper = JsonMapper.builder().build();
 
     @BeforeEach
     void setUp() {

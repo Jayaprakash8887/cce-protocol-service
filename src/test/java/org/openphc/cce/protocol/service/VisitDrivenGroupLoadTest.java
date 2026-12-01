@@ -45,7 +45,7 @@ class VisitDrivenGroupLoadTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
+        ObjectMapper objectMapper = JsonMapper.builder().build();
         service = new ProtocolDefinitionService(
                 protocolDefinitionRepository,
                 triggerIndexRepository,
