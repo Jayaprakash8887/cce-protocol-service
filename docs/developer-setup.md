@@ -5,8 +5,9 @@
 | Requirement | Notes |
 |---|---|
 | JDK 21 | Gradle toolchain |
+| Gradle 9.9.3 | wrapper included — `./gradlew` |
 | PostgreSQL 16 | shared `ccedb`; this service runs its own Flyway migration against it |
-| `cce-common-util` | checked out as a sibling directory — wired in as a composite build |
+| `cce-common-util` | checked out as a sibling directory, on the same release line (`release-2.1.0`) — wired in as a composite build |
 
 **No Kafka.** This service neither produces nor consumes; it has no broker dependency at all.
 

@@ -1,6 +1,6 @@
 package org.openphc.cce.protocol.web.dto;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import lombok.*;
 
 import java.time.OffsetDateTime;

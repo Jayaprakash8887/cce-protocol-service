@@ -1,6 +1,6 @@
 package org.openphc.cce.protocol.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import jakarta.persistence.EntityNotFoundException;
 import org.openphc.cce.common.entity.ActionDefinition;
 import org.openphc.cce.common.enums.ActionDefinitionStatus;
@@ -207,14 +207,14 @@ public class ActionDefinitionService {
 
     private String requireTextField(JsonNode node, String field) {
         JsonNode value = node.get(field);
-        if (value == null || !value.isTextual() || value.asText().isBlank()) {
+        if (value == null || !value.isString() || value.asString().isBlank()) {
             throw new IllegalArgumentException("Required field missing or empty: " + field);
         }
-        return value.asText();
+        return value.asString();
     }
 
     private String textField(JsonNode node, String field) {
         JsonNode value = node.get(field);
-        return (value != null && value.isTextual()) ? value.asText() : null;
+        return (value != null && value.isString()) ? value.asString() : null;
     }
 }

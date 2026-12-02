@@ -58,6 +58,27 @@ docker run -d --name cce-protocol-service \
 The image sets `SERVER_PORT=8080` to match its `EXPOSE` and healthcheck; the application's own default
 outside Docker is `8090`.
 
+### Start-up on a small CPU limit
+
+The image is built to start fast with little CPU. Measured with a 500m CPU limit:
+
+| | CPU used to start | Time to start |
+|---|---|---|
+| Plain `java -jar` (before 2026-12-01) | 38 s | 75 s |
+| This image | 13 s | 25 s |
+
+Even at 250m it starts in about 55 s. Two things make it fast:
+
+- **Class Data Sharing (CDS).** The Dockerfile extracts the jar and makes a training run, which writes
+  `application.jsa`. Each start maps those classes in instead of loading them again. The training run
+  needs no database.
+- **C1-only JIT** (`-XX:TieredStopAtLevel=1`). The C2 compiler used half the start-up CPU. This
+  service is the protocol admin API and is not on a hot path, so it does not need C2's peak speed.
+
+`JAVA_OPTS` is added after these flags, so it can change them. For example,
+`JAVA_OPTS="-XX:TieredStopAtLevel=4"` turns C2 back on. If the JVM in the image changes, the archive
+is rebuilt with it, because the training run is part of the image build.
+
 If you would rather build from this repository alone, publish `cce-common-util` to a Maven repository
 and replace the `includeBuild` line in `settings.gradle` with a versioned dependency. That trades the
 composite build's immediate pickup of library changes for an independent image build.

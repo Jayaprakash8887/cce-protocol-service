@@ -1,6 +1,6 @@
 package org.openphc.cce.protocol.web.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.openphc.cce.common.entity.ActionDefinition;
@@ -10,7 +10,7 @@ import org.openphc.cce.protocol.service.ActionDefinitionService;
 import org.openphc.cce.protocol.web.DtoMapper;
 import org.openphc.cce.common.exception.GlobalExceptionHandler;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
