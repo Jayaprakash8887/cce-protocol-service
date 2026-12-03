@@ -127,8 +127,9 @@ public class ActionDefinitionService {
      * full published event — so its history stays readable once the definition is gone, and this service
      * does not consult it to answer a delete.
      *
-     * <p>Prefer {@link #retireActionDefinition(UUID)} for a definition already in use: retiring stops it
-     * resolving for new evaluations while keeping it available to explain past ones.
+     * <p>Prefer {@link #retireActionDefinition(UUID)} for a definition already in use. Retiring keeps the
+     * row, so past evaluations stay explainable. It does not stop the definition resolving: the runtime
+     * lookup by {@code url|version} ignores status, so a protocol that points at it still fires it.
      */
     public void deleteActionDefinition(UUID id) {
         ActionDefinition actionDef = findByIdOrThrow(id);

@@ -19,6 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -97,6 +98,11 @@ class ActionDefinitionReferenceLoadTest {
     void loadProtocol_otherVersionOfTheActionDefinitionLoaded_isRefused() {
         // The runtime resolves by exact url|version, so a different loaded version does not help.
         String json = protocolJson.replace(AD_URL + "|1.0.0", AD_URL + "|2.0.0");
+        // Version 1.0.0 of the same url is loaded, so a check that matched by url alone would accept.
+        lenient().when(actionDefinitionRepository.findByCanonicalUrlAndVersion(AD_URL, "1.0.0"))
+                .thenReturn(Optional.of(actionDefinition(ActionDefinitionStatus.ACTIVE)));
+        lenient().when(actionDefinitionRepository.findByCanonicalUrl(AD_URL))
+                .thenReturn(List.of(actionDefinition(ActionDefinitionStatus.ACTIVE)));
         when(actionDefinitionRepository.findByCanonicalUrlAndVersion(AD_URL, "2.0.0"))
                 .thenReturn(Optional.empty());
 
