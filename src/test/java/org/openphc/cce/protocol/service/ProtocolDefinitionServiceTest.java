@@ -41,6 +41,9 @@ class ProtocolDefinitionServiceTest {
     private TriggerIndexRepository triggerIndexRepository;
 
     @Mock
+    private ActionDefinitionService actionDefinitionService;
+
+    @Mock
     private PlanDefinitionParser planDefinitionParser;
 
 
@@ -55,6 +58,7 @@ class ProtocolDefinitionServiceTest {
                 protocolDefinitionRepository,
                 triggerIndexRepository,
                 planDefinitionParser,
+                actionDefinitionService,
                 objectMapper);
 
         try (InputStream is = getClass().getResourceAsStream("/fhir/plan-definition-anc-high-risk.json")) {

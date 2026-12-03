@@ -40,6 +40,9 @@ class VisitDrivenGroupLoadTest {
     @Mock
     private TriggerIndexRepository triggerIndexRepository;
 
+    @Mock
+    private ActionDefinitionService actionDefinitionService;
+
     private ProtocolDefinitionService service;
     private String journeyJson;
 
@@ -50,6 +53,7 @@ class VisitDrivenGroupLoadTest {
                 protocolDefinitionRepository,
                 triggerIndexRepository,
                 new PlanDefinitionParser(FhirContext.forR4()),
+                actionDefinitionService,
                 objectMapper);
 
         try (InputStream is = getClass().getResourceAsStream("/fhir/plan-definition-patient-journey.json")) {

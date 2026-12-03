@@ -52,7 +52,7 @@ wrapper field, not as the request body itself — the body is the envelope, the 
 
 | Status | Cause |
 |---|---|
-| `400` | `planDefinitionJson` blank; `(url, version)` already loaded; any validation rejection from [Architecture §3](architecture-overview.md#3-load-pipeline) |
+| `400` | `planDefinitionJson` blank; `(url, version)` already loaded; a `fire-event` action pointing at an action definition that is not loaded; any validation rejection from [Architecture §3](architecture-overview.md#3-load-pipeline) |
 | `422` | Not parseable as a FHIR resource — including plain malformed JSON |
 
 Note the `422` covers malformed JSON here, unlike the action-definition endpoints below: the FHIR

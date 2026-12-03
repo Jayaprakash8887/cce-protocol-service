@@ -4,10 +4,12 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import org.hl7.fhir.r4.model.PlanDefinition;
+import org.openphc.cce.common.entity.ActionDefinition;
 import org.openphc.cce.common.entity.ProtocolDefinition;
 import org.openphc.cce.common.entity.TriggerIndex;
 import org.openphc.cce.common.entity.TriggerIndexId;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.openphc.cce.common.enums.ActionDefinitionStatus;
 import org.openphc.cce.common.enums.ProtocolDefinitionStatus;
 import org.openphc.cce.protocol.domain.repository.ProtocolDefinitionRepository;
 import org.openphc.cce.protocol.domain.repository.TriggerIndexRepository;
@@ -21,10 +23,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 @Service
 @Transactional
@@ -35,15 +39,18 @@ public class ProtocolDefinitionService {
     private final ProtocolDefinitionRepository protocolDefinitionRepository;
     private final TriggerIndexRepository triggerIndexRepository;
     private final PlanDefinitionParser planDefinitionParser;
+    private final ActionDefinitionService actionDefinitionService;
     private final ObjectMapper objectMapper;
 
     public ProtocolDefinitionService(ProtocolDefinitionRepository protocolDefinitionRepository,
                                      TriggerIndexRepository triggerIndexRepository,
                                      PlanDefinitionParser planDefinitionParser,
+                                     ActionDefinitionService actionDefinitionService,
                                      ObjectMapper objectMapper) {
         this.protocolDefinitionRepository = protocolDefinitionRepository;
         this.triggerIndexRepository = triggerIndexRepository;
         this.planDefinitionParser = planDefinitionParser;
+        this.actionDefinitionService = actionDefinitionService;
         this.objectMapper = objectMapper;
     }
 
@@ -53,7 +60,8 @@ public class ProtocolDefinitionService {
      *
      * @param planDefinitionJson the raw FHIR PlanDefinition JSON
      * @return the persisted ProtocolDefinition entity
-     * @throws IllegalArgumentException if the JSON is invalid or a duplicate (url, version) exists
+     * @throws IllegalArgumentException if the JSON is invalid, an intelligence action points at an
+     *                                  action definition that is not loaded, or a duplicate (url, version) exists
      */
     public ProtocolDefinition loadProtocol(String planDefinitionJson) {
         // Parse and validate
@@ -69,6 +77,8 @@ public class ProtocolDefinitionService {
         // after-end is the only supported relatedAction relationship; no relationship means after-end.
         planDefinitionParser.validateRelationships(planDefinition);
         warnOnInertRelatedActions(planDefinition);
+        // An intelligence action whose definition is not loaded would never fire, silently.
+        requireLoadedActionDefinitions(planDefinition);
 
         String url = planDefinition.getUrl();
         String version = planDefinition.getVersion();
@@ -229,6 +239,52 @@ public class ProtocolDefinitionService {
     private ProtocolDefinition findByIdOrThrow(UUID id) {
         return protocolDefinitionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Protocol definition not found: " + id));
+    }
+
+    /**
+     * Refuse a protocol whose fire-event action points, through {@code definitionCanonical}, at an action
+     * definition that is not loaded.
+     *
+     * <p>The Matcher and Step SLA services resolve that reference only when the action's condition is
+     * met, by exact {@code url|version} ({@code ActionDefinitionResolver}). One that does not resolve is
+     * logged there and skipped, so the action never fires and nothing tells the author. The same lookup
+     * is made here, so a protocol is refused for exactly the references that could never fire, and its
+     * action definitions are loaded before it. A retired definition still resolves at run time, so it is
+     * accepted, with a warning.
+     *
+     * <p>Only the intelligence actions the runtime evaluates are checked — those the parser extracts,
+     * i.e. with an applicability condition and a {@code definitionCanonical}.
+     */
+    private void requireLoadedActionDefinitions(PlanDefinition planDefinition) {
+        List<PlanDefinitionParser.IntelligenceActionInfo> intelligenceActions = Stream.concat(
+                        planDefinitionParser.extractSteps(planDefinition).stream()
+                                .flatMap(step -> step.intelligenceActions().stream()),
+                        planDefinitionParser.extractGroups(planDefinition).stream()
+                                .flatMap(group -> group.intelligenceActions().stream()))
+                .toList();
+
+        List<String> unresolved = new ArrayList<>();
+        for (PlanDefinitionParser.IntelligenceActionInfo action : intelligenceActions) {
+            String canonical = action.definitionCanonical();
+            try {
+                ActionDefinition definition = actionDefinitionService.resolveByCanonical(canonical);
+                if (definition.getStatus() == ActionDefinitionStatus.RETIRED) {
+                    log.warn("Protocol {} action '{}' points at a retired action definition: {}",
+                            planDefinition.getUrl(), action.actionId(), canonical);
+                }
+            } catch (EntityNotFoundException e) {
+                unresolved.add("action '" + action.actionId() + "' -> " + canonical);
+            } catch (IllegalArgumentException e) {
+                unresolved.add("action '" + action.actionId() + "' -> " + canonical
+                        + " (definitionCanonical must be 'url|version')");
+            }
+        }
+        if (!unresolved.isEmpty()) {
+            throw new IllegalArgumentException("Intelligence action points at an action definition "
+                    + "(ActivityDefinition) that does not exist: " + String.join("; ", unresolved)
+                    + ". Load the action definition first (POST /v1/protocol/action-definitions), "
+                    + "then the protocol.");
+        }
     }
 
     /**

@@ -49,7 +49,8 @@ flowchart TD
     EG --> E2["validateOptionalStepDeadlines<br/>no tolerance-days on a non-must action"]
     E2 --> E3["validateRelationships<br/>only after-end relatedActions"]
     E3 --> F["warn on a relatedAction<br/>naming an unknown action"]
-    F --> G{"(url, version)<br/>already loaded?"}
+    F --> F2["every fire-event definitionCanonical<br/>names a loaded action definition (url|version)"]
+    F2 --> G{"(url, version)<br/>already loaded?"}
     G -->|yes| H["409-worthy: IllegalArgumentException → 400"]
     G -->|no| I["persist protocol_definition<br/>status = ACTIVE"]
     I --> J["buildTriggerIndexEntries<br/>→ trigger_index rows"]
@@ -76,6 +77,7 @@ never leaves a partial row behind.
 | A `cycle-entry-step` naming anything but a step inside the group (directly or in a nested group) with no predecessor inside it, or on any action that is not an `entry-step` group | reject | A step outside the group, or one that waits on another action in it, could never start a cycle. Only an `entry-step` group has an entry step |
 | `requiredBehavior` on a group, `timing` on a group, `tolerance-days` on a group, a `fire-event` child of a group, or any action that follows a group | reject, until built | Mandatory groups, scheduled repeats, group deadlines, intelligence on groups and group completion are not built yet. So every group is optional for now: it opens on an event for one of its steps, or when one of its `must` steps is created. Refusing them means an author never believes one is in effect. Each check is lifted when its feature ships |
 | A `relatedAction` relationship other than `after-end` (`after`, `after-start`, `before-*`, `concurrent-*`) | reject | `after-end` is the only supported relationship, and the default when none is given. One way of writing the order is easier to read and can't be read backwards. Write the `relatedAction` on the later step, naming the step it follows. Protocols stored earlier keep working |
+| A `fire-event` action whose `definitionCanonical` names no loaded action definition — none with that `url` and `version`, or no `\|version` at all | reject, naming each missing canonical | The Matcher and Step SLA services resolve the reference by exact `url\|version` when the action's condition is met, and skip an action that does not resolve with only a log line, so it would never fire and nothing would tell the author. Load the ActivityDefinition (`POST /v1/protocol/action-definitions`) before the protocol. A retired definition still resolves, so it is accepted with a warning |
 | `relatedAction` naming an unknown action | **warn** | It sets no order. It was accepted before, so refusing it now would break an upstream publisher |
 | Body that the FHIR parser accepts but Jackson cannot re-read | reject | Nothing storable — fails rather than persisting an empty definition body |
 

@@ -107,6 +107,23 @@ class ProtocolDefinitionControllerTest {
                         "Protocol definition already exists for url=http://example.org, version=1.0"));
     }
 
+    @Test
+    void loadProtocol_actionDefinitionNotLoaded_returns400NamingIt() throws Exception {
+        String missing = "http://openphc.org/ActivityDefinition/does-not-exist|1.0.0";
+        when(protocolDefinitionService.loadProtocol(any(String.class)))
+                .thenThrow(new IllegalArgumentException("Intelligence action points at an action definition "
+                        + "(ActivityDefinition) that does not exist: action 'notify' -> " + missing));
+
+        String requestBody = objectMapper.writeValueAsString(
+                java.util.Map.of("planDefinitionJson", "{\"resourceType\":\"PlanDefinition\"}"));
+
+        mockMvc.perform(post("/v1/protocol/protocol-definitions")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString(missing)));
+    }
+
     // --- GET / (listAll) ---
 
     @Test
